@@ -22,8 +22,8 @@
 
 from typing import Optional, cast
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
 
 from item_delegates import BooleanDelegate, IntegerDelegate, StringDelegate
 from property_model import PropertyModel
@@ -84,7 +84,8 @@ class PropertyWidget(QtWidgets.QWidget):
 			self._layout.addWidget(socket_prop_table)
 
 		# Widget setup
-		self._layout.setMargin(0)
+		# self._layout.setMargin(0)
+		self._layout.setContentsMargins(0, 0, 0, 0)
 		self._layout.setSpacing(0)
 		self.setLayout(self._layout)
 		self.setFixedWidth(self._width)

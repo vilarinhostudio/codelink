@@ -29,9 +29,9 @@ from itertools import chain
 
 import awkward as ak
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
-import PySide2.QtGui as QtGui
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 from app_style import NODE_STYLE
 from utils import crop_text, global_index, unwrap_list
@@ -46,7 +46,7 @@ from edge_item import EdgeItem
 class NodeItem(QtWidgets.QGraphicsItem):
     REG_NAME: str = "Node Item"
 
-    def __init__(self, pos: tuple, undo_stack: QtWidgets.QUndoStack, name: str = "Node Item",
+    def __init__(self, pos: tuple, undo_stack: QtGui.QUndoStack, name: str = "Node Item",
                  parent: Optional[QtWidgets.QGraphicsItem] = None) -> None:
         super().__init__(parent)
 
@@ -145,7 +145,8 @@ class NodeItem(QtWidgets.QGraphicsItem):
         self._content_widget: QtWidgets.QWidget = QtWidgets.QWidget()
         self._content_widget.setStyleSheet(NODE_STYLE)
         self._content_layout: QtWidgets.QVBoxLayout = QtWidgets.QVBoxLayout()
-        self._content_layout.setMargin(0)
+        # self._content_layout.setMargin(0)
+        self._content_layout.setContentsMargins(0, 0, 0, 0)
         self._content_layout.setSpacing(5)
         self._content_widget.setLayout(self._content_layout)
 
@@ -489,10 +490,10 @@ class NodeItem(QtWidgets.QGraphicsItem):
     # --------------- Data processing methods ---------------
 
     def input_data(self, socket_index: int, args: tuple[Any, ...]) -> Union[list, ak.Array, NestedData]:
-        socket_data: Union[list, ak.Array] = []
+        socket_data: Union[list, ak.Array, NestedData] = []
         if 0 <= socket_index < len(self.input_socket_widgets):
             # Awkward array handling
-            if len(args[socket_index]) > 1 and all([type(item) == ak.Array for item in args[socket_index]]):
+            if len(args[socket_index]) > 1 and all([isinstance(item, ak.Array) for item in args[socket_index]]):
                 nesting_depths: list[int] = [item.layout.minmax_depth[1] for item in args[socket_index]]
                 max_depth: int = max(nesting_depths)
 
@@ -506,11 +507,12 @@ class NodeItem(QtWidgets.QGraphicsItem):
                     regular_inputs.append(item)
                 socket_data: ak.Array = ak.concatenate(regular_inputs)
 
-            elif type(unwrap_list(args[socket_index])) == ak.Array:
+            elif isinstance(unwrap_list(args[socket_index]), ak.Array):
                 socket_data: ak.Array = args[socket_index][0]
 
             # NestedData handling
-            elif len(args[socket_index]) > 1 and all([type(item) == NestedData for item in args[socket_index]]):
+            elif len(args[socket_index]) > 1 and all([isinstance(item, NestedData) for item in args[socket_index]]):
+                # print([type(item) for item in args[socket_index]])
                 nesting_depths: list[int] = [item.structure.layout.minmax_depth[1] for item in args[socket_index]]
                 max_depth: int = max(nesting_depths)
 
@@ -525,35 +527,36 @@ class NodeItem(QtWidgets.QGraphicsItem):
                         item = ak.to_regular(item)
                     regular_structure.append(item)
 
-                semi_flat_data: list[list[Any]] = [item.data for item in args[socket_index]]
+                # print([type(item) for item in args[socket_index]])
+                semi_flat_data: list[list[Any]] = [item.data for item in args[socket_index] if isinstance(item, NestedData)]
                 flat_data: list[Any] = list(chain(*semi_flat_data))
                 nested_structure: ak.Array = ak.concatenate(regular_structure)
                 socket_data: NestedData = NestedData(
                     data=flat_data, structure=ak.transform(global_index, nested_structure)
                 )
 
-            elif type(unwrap_list(args[socket_index])) == NestedData:
+            elif isinstance(unwrap_list(args[socket_index]), NestedData):
                 socket_data: NestedData = args[socket_index][0]
 
             # List handling
-            elif len(args[socket_index]) > 1 and all([type(item) == list for item in args[socket_index]]):
+            elif len(args[socket_index]) > 1 and all([isinstance(item, list) for item in args[socket_index]]):
                 socket_data: list = []
                 for item in args[socket_index]:
                     socket_data.extend(item)
-            elif type(unwrap_list(args[socket_index])) == list:
+            elif isinstance(unwrap_list(args[socket_index]), list):
                 socket_data: list = list(unwrap_list(args[socket_index]))
 
             # Default behavior
             else:
                 socket_data: list = args[socket_index]
 
-            socket_data: Union[list, ak.Array] = self.input_socket_widgets[socket_index].perform_socket_operation(
+            socket_data: Union[list, ak.Array, NestedData] = self.input_socket_widgets[socket_index].perform_socket_operation(
                 socket_data
             )
         return socket_data
 
-    def output_data(self, socket_index: int, args) -> Union[list, ak.Array]:
-        socket_data: Union[list, ak.Array] = self.output_socket_widgets[socket_index].perform_socket_operation(args)
+    def output_data(self, socket_index: int, args) -> Union[list, ak.Array, NestedData]:
+        socket_data: Union[list, ak.Array, NestedData] = self.output_socket_widgets[socket_index].perform_socket_operation(args)
         return socket_data
 
     # --------------- Overwrites ---------------

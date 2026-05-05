@@ -32,7 +32,8 @@ import awkward as ak
 import FreeCAD
 import Points  # noqa
 
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
+import PySide6.QtWidgets as QtWidgets
 
 from utils import unflatten_array_like
 from nested_data import NestedData
@@ -51,7 +52,7 @@ DEBUG = True
 class CurveLength(NodeItem):
     REG_NAME: str = "Curve Length"
 
-    def __init__(self, pos: tuple, undo_stack: QtWidgets.QUndoStack, name: str = REG_NAME,
+    def __init__(self, pos: tuple, undo_stack: QtGui.QUndoStack, name: str = REG_NAME,
                  parent: Optional[QtWidgets.QGraphicsItem] = None) -> None:
         super().__init__(pos, undo_stack, name, parent)
 

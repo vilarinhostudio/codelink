@@ -30,8 +30,8 @@ import time
 import Part
 import awkward as ak
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
 
 from nested_data import NestedData
 from utils import (mass_zip_to_array, reorder_list, array_structure, simplify_array, simplified_array_structure,

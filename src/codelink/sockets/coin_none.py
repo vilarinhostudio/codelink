@@ -28,8 +28,8 @@ import awkward as ak
 # noinspection PyPackageRequirements
 from pivy import coin
 
-import PySide2.QtGui as QtGui
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
+import PySide6.QtWidgets as QtWidgets
 
 from utils import simplify_array
 from nested_data import NestedData
@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 
 class CoinNone(SocketWidget):
 	def __init__(
-			self, undo_stack: QtWidgets.QUndoStack, name: str = "Coin", content_value: Any = "<No Input>",
+			self, undo_stack: QtGui.QUndoStack, name: str = "Coin", content_value: Any = "<No Input>",
 			is_flatten: bool = False, is_simplify: bool = False, is_graft: bool = False, is_input: bool = True,
 			parent_node: Optional[NodeItem] = None, parent_widget: Optional[QtWidgets.QWidget] = None
 	) -> None:
@@ -77,7 +77,11 @@ class CoinNone(SocketWidget):
 
 		return result
 
-	def perform_socket_operation(self, input_data: NestedData) -> NestedData:
+	def perform_socket_operation(self, input_data):
+		# If not NestedData, delegate to parent class to handle other types
+		if not isinstance(input_data, NestedData):
+			return super().perform_socket_operation(input_data)
+		
 		if self.socket_options_state()[0]:  # Flatten
 			input_data: NestedData = NestedData(input_data.data, ak.flatten(input_data.structure, axis=None))
 		if self.socket_options_state()[1]:  # Simplify

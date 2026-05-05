@@ -30,8 +30,8 @@ import time
 import awkward as ak
 import numpy as np
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
 
 from utils import unflatten_array_like, flatten_record, unflatten_record_like
 from node_item import NodeItem

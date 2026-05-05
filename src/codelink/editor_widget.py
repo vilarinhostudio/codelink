@@ -26,9 +26,9 @@ import os
 
 import numpy as np
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
-import PySide2.QtGui as QtGui
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 import sockets.value_line
 from undo_commands import (
@@ -53,14 +53,14 @@ from cutter_item import CutterItem
 class EditorWidget(QtWidgets.QGraphicsView):
     zoom_level_changed: QtCore.Signal = QtCore.Signal(int)
 
-    def __init__(self, undo_stack: QtWidgets.QUndoStack, scene: QtWidgets.QGraphicsScene = None,
+    def __init__(self, undo_stack: QtGui.QUndoStack, scene: QtWidgets.QGraphicsScene = None,
                  parent: Optional[QtWidgets.QWidget] = None) -> None:
         super().__init__(scene, parent)
 
         # Non persistent data model
         self._file_path: Optional[str] = None
         self._dag_scene_changed: bool = False
-        self._undo_stack: QtWidgets.QUndoStack = undo_stack
+        self._undo_stack: QtGui.QUndoStack = undo_stack
 
         self._lm_pressed: bool = False
         self._mm_pressed: bool = False
@@ -100,7 +100,8 @@ class EditorWidget(QtWidgets.QGraphicsView):
 
         self._layout: QtWidgets.QHBoxLayout = QtWidgets.QHBoxLayout()
         self._layout.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignTop)
-        self._layout.setMargin(0)
+        # self._layout.setMargin(0)
+        self._layout.setContentsMargins(0, 0, 0, 0) 
         self._layout.setSpacing(0)
         self.setLayout(self._layout)
 
@@ -113,88 +114,88 @@ class EditorWidget(QtWidgets.QGraphicsView):
         self._layout.addWidget(self._prop_scroller)
 
         # Actions
-        self._open_action: QtWidgets.QAction = QtWidgets.QAction("Open", self)
+        self._open_action: QtGui.QAction = QtGui.QAction("Open", self)
         self._open_action.setShortcuts(QtGui.QKeySequence.keyBindings(QtGui.QKeySequence.Open))
         cast(QtCore.SignalInstance, self._open_action.triggered).connect(self.open)
         self.addAction(self._open_action)
 
-        self._save_action: QtWidgets.QAction = QtWidgets.QAction("Save", self)
+        self._save_action: QtGui.QAction = QtGui.QAction("Save", self)
         self._save_action.setShortcuts(QtGui.QKeySequence.keyBindings(QtGui.QKeySequence.Save))
         cast(QtCore.SignalInstance, self._save_action.triggered).connect(self.save)
         self.addAction(self._save_action)
 
-        self._save_as_action: QtWidgets.QAction = QtWidgets.QAction("Save As", self)
+        self._save_as_action: QtGui.QAction = QtGui.QAction("Save As", self)
         cast(QtCore.SignalInstance, self._save_as_action.triggered).connect(self.save_as)
         self.addAction(self._save_as_action)
 
-        self._undo_action: QtWidgets.QAction = self._undo_stack.createUndoAction(self, "Undo")
+        self._undo_action: QtGui.QAction = self._undo_stack.createUndoAction(self, "Undo")
         self._undo_action.setShortcuts(QtGui.QKeySequence.keyBindings(QtGui.QKeySequence.Undo))
         self.addAction(self._undo_action)
 
-        self._redo_action: QtWidgets.QAction = self._undo_stack.createRedoAction(self, "Redo")
+        self._redo_action: QtGui.QAction = self._undo_stack.createRedoAction(self, "Redo")
         self._redo_action.setShortcuts(QtGui.QKeySequence.keyBindings(QtGui.QKeySequence.Redo))
         self.addAction(self._redo_action)
 
-        self._fit_action: QtWidgets.QAction = QtWidgets.QAction("Fit Content", self)
+        self._fit_action: QtGui.QAction = QtGui.QAction("Fit Content", self)
         self._fit_action.setShortcuts(QtGui.QKeySequence.keyBindings(QtGui.QKeySequence.Find))
         cast(QtCore.SignalInstance, self._fit_action.triggered).connect(self.fit_min)
         self.addAction(self._fit_action)
 
-        self._delete_action: QtWidgets.QAction = QtWidgets.QAction("Delete", self)
+        self._delete_action: QtGui.QAction = QtGui.QAction("Delete", self)
         self._delete_action.setShortcuts(QtGui.QKeySequence.keyBindings(QtGui.QKeySequence.Delete))
         cast(QtCore.SignalInstance, self._delete_action.triggered).connect(self.delete_selected)
         self.addAction(self._delete_action)
 
-        self._add_frame_action: QtWidgets.QAction = QtWidgets.QAction("Add Frame", self)
+        self._add_frame_action: QtGui.QAction = QtGui.QAction("Add Frame", self)
         self._add_frame_action.setShortcut(QtGui.QKeySequence("Shift+F"))
         cast(QtCore.SignalInstance, self._add_frame_action.triggered).connect(self.add_frame)
         self.addAction(self._add_frame_action)
 
-        self._add_grp_node_action: QtWidgets.QAction = QtWidgets.QAction("Add Grp Node", self)
+        self._add_grp_node_action: QtGui.QAction = QtGui.QAction("Add Grp Node", self)
         self._add_grp_node_action.setShortcut(QtGui.QKeySequence("Shift+C"))
         cast(QtCore.SignalInstance, self._add_grp_node_action.triggered).connect(self.add_grp_node)
         self.addAction(self._add_grp_node_action)
 
-        self._resolve_grp_node_action: QtWidgets.QAction = QtWidgets.QAction("Resolve Grp Node", self)
+        self._resolve_grp_node_action: QtGui.QAction = QtGui.QAction("Resolve Grp Node", self)
         self._resolve_grp_node_action.setShortcut(QtGui.QKeySequence("Shift+D"))
         cast(QtCore.SignalInstance, self._resolve_grp_node_action.triggered).connect(self.resolve_grp_node)
         self.addAction(self._resolve_grp_node_action)
 
-        self._open_sub_action: QtWidgets.QAction = QtWidgets.QAction("Open Sub Graph", self)
+        self._open_sub_action: QtGui.QAction = QtGui.QAction("Open Sub Graph", self)
         self._open_sub_action.setShortcut(QtGui.QKeySequence("Shift+Q"))
         cast(QtCore.SignalInstance, self._open_sub_action.triggered).connect(self.open_sub_graph)
         self.addAction(self._open_sub_action)
 
-        self._close_sub_action: QtWidgets.QAction = QtWidgets.QAction("Close Sub Graph", self)
+        self._close_sub_action: QtGui.QAction = QtGui.QAction("Close Sub Graph", self)
         self._close_sub_action.setShortcut(QtGui.QKeySequence("Shift+W"))
         cast(QtCore.SignalInstance, self._close_sub_action.triggered).connect(self.close_sub_graph)
         self.addAction(self._close_sub_action)
 
-        self._copy_action: QtWidgets.QAction = QtWidgets.QAction("Copy", self)
+        self._copy_action: QtGui.QAction = QtGui.QAction("Copy", self)
         self._copy_action.setShortcuts(QtGui.QKeySequence.keyBindings(QtGui.QKeySequence.Copy))
         cast(QtCore.SignalInstance, self._copy_action.triggered).connect(self.copy)
         self.addAction(self._copy_action)
 
-        self._past_action: QtWidgets.QAction = QtWidgets.QAction("Paste", self)
+        self._past_action: QtGui.QAction = QtGui.QAction("Paste", self)
         self._past_action.setShortcuts(QtGui.QKeySequence.keyBindings(QtGui.QKeySequence.Paste))
         cast(QtCore.SignalInstance, self._past_action.triggered).connect(self.paste)
         self.addAction(self._past_action)
 
-        self._node_actions: dict[str, dict[str, QtWidgets.QAction]] = {}
+        self._node_actions: dict[str, dict[str, QtGui.QAction]] = {}
         for node_category, nodes, in nodes_dict.items():
             if node_category in self._node_actions.keys():
-                action_dict: dict[str, QtWidgets.QAction] = self._node_actions[node_category]
+                action_dict: dict[str, QtGui.QAction] = self._node_actions[node_category]
             else:
-                action_dict: dict[str, list[QtWidgets.QAction]] = {}
+                action_dict: dict[str, list[QtGui.QAction]] = {}
 
             for node_name, node_cls, in nodes.items():
-                add_node_action: QtWidgets.QAction = QtWidgets.QAction(node_name, self)
+                add_node_action: QtGui.QAction = QtGui.QAction(node_name, self)
                 add_node_action.setData(node_cls)
                 add_node_action.triggered.connect(self.add_node_from_action)
                 action_dict[node_name] = add_node_action
                 self._node_actions[node_category] = action_dict
 
-        flat_node_actions: dict[str, QtWidgets.QAction] = {}
+        flat_node_actions: dict[str, QtGui.QAction] = {}
         for node_category in self._node_actions:
             for node_name, node_action in self._node_actions[node_category].items():
                 flat_node_actions[node_name] = node_action
@@ -491,7 +492,7 @@ class EditorWidget(QtWidgets.QGraphicsView):
         QtWidgets.QApplication.restoreOverrideCursor()
 
     def wheelEvent(self, event: QtGui.QWheelEvent) -> None:
-        self._last_pressed_pos = self.mapToScene(event.pos())
+        self._last_pressed_pos = self.mapToScene(QtCore.QPoint(event.position().toPoint()))
 
         if len(self._focused_input_sockets) == 0:
             event.accept()
@@ -506,7 +507,7 @@ class EditorWidget(QtWidgets.QGraphicsView):
                     self.scale(1 / 1.25, 1 / 1.25)
 
             # Hack: Fixes the scene drifting while zooming
-            drifted_pos: QtCore.QPoint = self.mapToScene(event.pos())
+            drifted_pos: QtCore.QPoint = self.mapToScene(QtCore.QPoint(event.position().toPoint()))
             pos_delta: QtCore.QPoint = drifted_pos - self._last_pressed_pos
             self.setTransformationAnchor(QtWidgets.QGraphicsView.NoAnchor)
             self.translate(pos_delta.x(), pos_delta.y())
@@ -539,7 +540,7 @@ class EditorWidget(QtWidgets.QGraphicsView):
         if type(self.itemAt(position)) == PinItem:
             # Socket menu
             pin: PinItem = self.itemAt(position)
-            socket_actions: list[QtWidgets.QAction] = pin.socket_widget.socket_actions()
+            socket_actions: list[QtGui.QAction] = pin.socket_widget.socket_actions()
             socket_menu: QtWidgets.QMenu = QtWidgets.QMenu(self)
             socket_menu.setAttribute(QtCore.Qt.WA_DeleteOnClose)
             socket_menu.addActions(socket_actions)

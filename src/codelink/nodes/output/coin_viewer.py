@@ -30,7 +30,7 @@ import FreeCADGui as Gui
 # noinspection PyPackageRequirements
 from pivy import coin
 
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtWidgets as QtWidgets
 
 from nested_data import NestedData
 from node_item import NodeItem

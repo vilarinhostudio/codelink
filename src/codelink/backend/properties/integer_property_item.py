@@ -24,8 +24,8 @@
 
 from typing import Any, Optional
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
 
 from codelink.backend.tree_item import TreeItem
 from codelink.backend.property_item import PropertyItem

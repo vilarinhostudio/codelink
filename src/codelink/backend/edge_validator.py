@@ -24,7 +24,7 @@
 
 import networkx as nx
 
-import PySide2.QtCore as QtCore
+import PySide6.QtCore as QtCore
 
 from codelink.backend.user_roles import UserRoles
 

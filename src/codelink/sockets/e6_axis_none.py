@@ -27,8 +27,8 @@ import awkward as ak
 
 import FreeCAD
 
-import PySide2.QtGui as QtGui
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
+import PySide6.QtWidgets as QtWidgets
 
 from utils import simplify_record, flatten_record
 from socket_widget import SocketWidget
@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 class E6AxisNone(SocketWidget):
 	def __init__(
-			self, undo_stack: QtWidgets.QUndoStack, name: str = "E6Axis", content_value: Any = "<No Input>",
+			self, undo_stack: QtGui.QUndoStack, name: str = "E6Axis", content_value: Any = "<No Input>",
 			is_flatten: bool = False, is_simplify: bool = False, is_graft: bool = False, is_input: bool = True,
 			parent_node: Optional[NodeItem] = None, parent_widget: Optional[QtWidgets.QWidget] = None
 	) -> None:
@@ -75,7 +75,11 @@ class E6AxisNone(SocketWidget):
 
 		return result
 
-	def perform_socket_operation(self, input_data: ak.Array) -> ak.Array:
+	def perform_socket_operation(self, input_data):
+		# If not ak.Array, delegate to parent class to handle other types
+		if not isinstance(input_data, ak.Array):
+			return super().perform_socket_operation(input_data)
+		
 		if self.socket_options_state()[0]:  # Flatten
 			input_data: ak.Array = flatten_record(input_data, False)
 

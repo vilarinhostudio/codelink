@@ -22,12 +22,13 @@
 
 from typing import Any, Optional
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 
 class NodeListModel(QtCore.QAbstractListModel):
-    def __init__(self, node_actions: Optional[dict[str, QtWidgets.QAction]] = None,
+    def __init__(self, node_actions: Optional[dict[str, QtGui.QAction]] = None,
                  parent: Optional[QtCore.QObject] = None) -> None:
         super().__init__(parent)
 
@@ -60,7 +61,7 @@ class NodeListModel(QtCore.QAbstractListModel):
 
 
 class NodeListAction(QtWidgets.QWidgetAction):
-    def __init__(self, node_actions: dict[str, QtWidgets.QAction], parent: Optional[QtWidgets.QWidget] = None) -> None:
+    def __init__(self, node_actions: dict[str, QtGui.QAction], parent: Optional[QtWidgets.QWidget] = None) -> None:
         super().__init__(parent)
 
         # Non persistent data model
@@ -84,7 +85,8 @@ class NodeListAction(QtWidgets.QWidgetAction):
         # Main widget
         node_list_widget: QtWidgets.QWidget = QtWidgets.QWidget(parent)
         layout: QtWidgets.QVBoxLayout = QtWidgets.QVBoxLayout()
-        layout.setMargin(0)
+        # layout.setMargin(0)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         node_list_widget.setLayout(layout)
         node_list_widget.setFixedWidth(150)
@@ -118,5 +120,6 @@ class NodeListAction(QtWidgets.QWidgetAction):
         )
 
     def on_clicked(self, model_index: QtCore.QModelIndex) -> None:
-        self.associatedWidgets()[-1].parent().close()
+        # self.associatedWidgets()[-1].parent().close()
+        self.associatedObjects()[-1].parent().close()
         self._node_list_model.node_actions[self._filtered_node_list_model.data(model_index)].trigger()

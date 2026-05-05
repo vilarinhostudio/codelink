@@ -25,9 +25,9 @@ from typing import TYPE_CHECKING, Any, Optional, cast
 
 import awkward as ak
 
-import PySide2.QtCore as QtCore
-import PySide2.QtGui as QtGui
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtGui as QtGui
+import PySide6.QtWidgets as QtWidgets
 
 from utils import simplify_array
 from socket_widget import SocketWidget
@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 class BoolCheckBox(SocketWidget):
 	def __init__(
-			self, undo_stack: QtWidgets.QUndoStack, name: str = "A", content_value: Any = False,
+			self, undo_stack: QtGui.QUndoStack, name: str = "A", content_value: Any = False,
 			is_flatten: bool = False, is_simplify: bool = False, is_graft: bool = False, is_input: bool = True,
 			parent_node: Optional[NodeItem] = None, parent_widget: Optional[QtWidgets.QWidget] = None
 	) -> None:
@@ -88,7 +88,11 @@ class BoolCheckBox(SocketWidget):
 
 		return result
 
-	def perform_socket_operation(self, input_data: ak.Array) -> ak.Array:
+	def perform_socket_operation(self, input_data):
+		# If not ak.Array, delegate to parent class to handle other types
+		if not isinstance(input_data, ak.Array):
+			return super().perform_socket_operation(input_data)
+		
 		if self.socket_options_state()[0]:  # Flatten
 			input_data: ak.Array = ak.flatten(input_data, axis=None)
 

@@ -21,16 +21,16 @@
 # ***************************************************************************
 
 from __future__ import annotations
-from typing import Optional, Union, cast
+from typing import Optional, Union, cast, Callable
 import sys
 import math
 import json
 
 from dask.threaded import get
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
-import PySide2.QtGui as QtGui
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 import networkx as nx
 
@@ -71,7 +71,7 @@ class DAGScene(QtWidgets.QGraphicsScene):
 
         # Widget setup
         self.setItemIndexMethod(QtWidgets.QGraphicsScene.NoIndex)
-        self.setSortCacheEnabled(False)
+        ########### self.setSortCacheEnabled(False)
         self.setStickyFocus(False)
 
         # Listeners
@@ -484,13 +484,41 @@ class DAGScene(QtWidgets.QGraphicsScene):
             self.to_dsk(node, graph_dict)
 
         task_inputs: list = []
+        input_structure: list = []  # Track how many items per socket
         for socket_widget in visited_node.input_socket_widgets:
             if socket_widget.is_input:
-                task_inputs.append(socket_widget.input_data())
+                socket_pins: list = socket_widget.input_data()
+                input_structure.append(len(socket_pins))
+                # socket_pins contains either PinItem objects (from connected nodes) or actual data (disconnected)
+                for pin_or_data in socket_pins:
+                    if isinstance(pin_or_data, PinItem):
+                        # Convert PinItem to string key so Dask recognizes it as a task reference
+                        pin_key = f"pin_{id(pin_or_data)}"
+                        task_inputs.append(pin_key)
+                    else:
+                        # Actual data value (not a pin reference)
+                        task_inputs.append(pin_or_data)
+
+        # Create a wrapper function that reconstructs the input structure
+        def create_eval_wrapper(eval_func: Callable, struct: list[int]) -> Callable:
+            def wrapper(*flat_args):
+                # Reconstruct the list structure from flattened args
+                structured_args: list = []
+                idx: int = 0
+                for socket_count in struct:
+                    structured_args.append(list(flat_args[idx:idx + socket_count]))
+                    idx += socket_count
+                # Call the original eval function with reconstructed structure
+                return eval_func(*structured_args)
+            return wrapper
 
         for idx, socket_widget in enumerate(visited_node.output_socket_widgets):
             if not socket_widget.is_input:
-                graph_dict[socket_widget.pin] = (visited_node.evals[idx], *task_inputs)
+                # Use the wrapper to reconstruct input structure for the eval function
+                wrapped_eval = create_eval_wrapper(visited_node.evals[idx], input_structure)
+                # Convert PinItem to string key for Dask
+                pin_key = f"pin_{id(socket_widget.pin)}"
+                graph_dict[pin_key] = (wrapped_eval, *task_inputs)
 
         return graph_dict
 
@@ -529,8 +557,19 @@ class DAGScene(QtWidgets.QGraphicsScene):
                 for end_node in self.path_ends(item):
                     dsk: dict = self.to_dsk(end_node, {})
                     for socket in end_node.output_socket_widgets:
-                        get(dsk, end_node.linked_lowest_socket(socket).pin)
-                        # print(get(dsk, end_node.linked_lowest_socket(socket).pin))
+                        pin = end_node.linked_lowest_socket(socket).pin
+                        # Use the same string key format as in to_dsk()
+                        pin_key = f"pin_{id(pin)}"
+                        get(dsk, pin_key)
+                
+                # After all nodes execute, do a single recompute for FreeCAD
+                # This is safer than recomputing in each node during threaded execution
+                try:
+                    import FreeCAD as App
+                    if hasattr(App, 'activeDocument') and App.activeDocument() is not None:
+                        App.activeDocument().recompute()
+                except Exception:
+                    pass  # FreeCAD might not be available or document might not exist
 
     # --------------- Background ---------------
 

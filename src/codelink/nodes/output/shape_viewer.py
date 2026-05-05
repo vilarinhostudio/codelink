@@ -31,7 +31,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtWidgets as QtWidgets
 
 from nested_data import NestedData
 from node_item import NodeItem
@@ -99,7 +99,8 @@ class ShapeViewer(NodeItem):
 
                                 compound_obj.Shape = Part.makeCompound(flat_shapes)
                                 compound_obj.setPropertyStatus("Shape", ["Transient", "Output"])
-                                App.activeDocument().recompute()
+                                # Don't call recompute() here - it causes issues with Dask threading
+                                # FreeCAD will recompute automatically when needed
                             else:
                                 self.on_remove()
 

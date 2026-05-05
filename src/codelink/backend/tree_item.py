@@ -27,7 +27,7 @@ from typing import Optional, Any
 
 # from codelink.backend.edge_validator import EdgeValidator
 
-import PySide2.QtCore as QtCore
+import PySide6.QtCore as QtCore
 
 
 class TreeItem(object):

@@ -25,9 +25,9 @@
 from typing import Optional
 from pathlib import Path
 
-import PySide2.QtCore as QtCore
-import PySide2.QtGui as QtGui
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtGui as QtGui
+import PySide6.QtWidgets as QtWidgets
 
 from codelink.backend.document_model import DocumentModel
 from codelink.frontend.document_gr_view import DocumentGrView

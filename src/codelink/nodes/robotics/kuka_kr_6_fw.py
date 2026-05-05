@@ -35,7 +35,7 @@ import numpy as np
 from pivy import coin
 import FreeCADGui as Gui
 
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtWidgets as QtWidgets
 
 from utils import populate_coin_scene, flatten_record
 from nested_data import NestedData

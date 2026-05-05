@@ -23,8 +23,9 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Optional, cast
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+# import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 if TYPE_CHECKING:
 	from property_model import PropertyModel
@@ -38,8 +39,8 @@ if TYPE_CHECKING:
 	from edge_item import EdgeItem
 
 
-class AddNodeCommand(QtWidgets.QUndoCommand):
-	def __init__(self, scene: DAGScene, node: NodeItem, parent: Optional[QtWidgets.QUndoCommand] = None) -> None:
+class AddNodeCommand(QtGui.QUndoCommand):
+	def __init__(self, scene: DAGScene, node: NodeItem, parent: Optional[QtGui.QUndoCommand] = None) -> None:
 		super().__init__(parent)
 
 		self._scene: DAGScene = scene
@@ -57,10 +58,10 @@ class AddNodeCommand(QtWidgets.QUndoCommand):
 		cast(QtCore.SignalInstance, self._scene.dag_changed).emit(self._node, "")
 
 
-class AddGrpNodeCommand(QtWidgets.QUndoCommand):
+class AddGrpNodeCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, scene: DAGScene, grp_node: NodeItem, sub_nodes: list[NodeItem],
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -83,8 +84,8 @@ class AddGrpNodeCommand(QtWidgets.QUndoCommand):
 		self._scene.populate_sub_scene(self._grp_node, self._sub_nodes)
 
 
-class RemoveNodeFromFrameCommand(QtWidgets.QUndoCommand):
-	def __init__(self, node: NodeItem, frame: FrameItem, parent: Optional[QtWidgets.QUndoCommand] = None) -> None:
+class RemoveNodeFromFrameCommand(QtGui.QUndoCommand):
+	def __init__(self, node: NodeItem, frame: FrameItem, parent: Optional[QtGui.QUndoCommand] = None) -> None:
 		super().__init__(parent)
 
 		self._node: NodeItem = node
@@ -98,9 +99,9 @@ class RemoveNodeFromFrameCommand(QtWidgets.QUndoCommand):
 		self._node.remove_from_frame()
 
 
-class ResolveGrpNodeCommand(QtWidgets.QUndoCommand):
+class ResolveGrpNodeCommand(QtGui.QUndoCommand):
 	def __init__(
-			self, scene: DAGScene, grp_node: NodeItem, parent: Optional[QtWidgets.QUndoCommand] = None
+			self, scene: DAGScene, grp_node: NodeItem, parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -121,10 +122,10 @@ class ResolveGrpNodeCommand(QtWidgets.QUndoCommand):
 			sub_node.setSelected(True)
 
 
-class AddSocketCommand(QtWidgets.QUndoCommand):
+class AddSocketCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, node: NodeItem, socket: SocketWidget, insert_idx: int,
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -141,9 +142,9 @@ class AddSocketCommand(QtWidgets.QUndoCommand):
 		self._node.scene().clearFocus()
 
 
-class RemoveSocketCommand(QtWidgets.QUndoCommand):
+class RemoveSocketCommand(QtGui.QUndoCommand):
 	def __init__(
-			self, node: NodeItem, remove_idx: int, parent: Optional[QtWidgets.QUndoCommand] = None
+			self, node: NodeItem, remove_idx: int, parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -160,10 +161,10 @@ class RemoveSocketCommand(QtWidgets.QUndoCommand):
 		self._node.scene().clearFocus()
 
 
-class SetOptionIndexCommand(QtWidgets.QUndoCommand):
+class SetOptionIndexCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, node: NodeItem, option_box: OptionBoxWidget, undo_idx: int, redo_idx,
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -186,8 +187,8 @@ class SetOptionIndexCommand(QtWidgets.QUndoCommand):
 			self._option_box.blockSignals(False)
 
 
-class MoveNodesCommand(QtWidgets.QUndoCommand):
-	def __init__(self, nodes: list[NodeItem], parent: Optional[QtWidgets.QUndoCommand] = None) -> None:
+class MoveNodesCommand(QtGui.QUndoCommand):
+	def __init__(self, nodes: list[NodeItem], parent: Optional[QtGui.QUndoCommand] = None) -> None:
 		super().__init__(parent)
 
 		self._nodes: list[NodeItem] = nodes
@@ -213,8 +214,8 @@ class MoveNodesCommand(QtWidgets.QUndoCommand):
 			node.prop_model.setData(node.prop_model.index(y_row, 1, QtCore.QModelIndex()), pos[1], 2)
 
 
-class RemoveNodeCommand(QtWidgets.QUndoCommand):
-	def __init__(self, scene: DAGScene, node: NodeItem, parent: Optional[QtWidgets.QUndoCommand] = None) -> None:
+class RemoveNodeCommand(QtGui.QUndoCommand):
+	def __init__(self, scene: DAGScene, node: NodeItem, parent: Optional[QtGui.QUndoCommand] = None) -> None:
 		super().__init__(parent)
 
 		self._scene: DAGScene = scene
@@ -234,9 +235,9 @@ class RemoveNodeCommand(QtWidgets.QUndoCommand):
 			cast(QtCore.SignalInstance, self._scene.dag_changed).emit(node, "")
 
 
-class AddEdgeCommand(QtWidgets.QUndoCommand):
+class AddEdgeCommand(QtGui.QUndoCommand):
 	def __init__(
-			self, scene: DAGScene, edge: EdgeItem, parent: Optional[QtWidgets.QUndoCommand] = None
+			self, scene: DAGScene, edge: EdgeItem, parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -254,10 +255,10 @@ class AddEdgeCommand(QtWidgets.QUndoCommand):
 		cast(QtCore.SignalInstance, self._scene.dag_changed).emit(self._edge.end_pin.parent_node, "")
 
 
-class RerouteEdgeCommand(QtWidgets.QUndoCommand):
+class RerouteEdgeCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, scene: DAGScene, edge: EdgeItem, undo_pin: PinItem, redo_pin: PinItem,
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -285,10 +286,10 @@ class RerouteEdgeCommand(QtWidgets.QUndoCommand):
 		cast(QtCore.SignalInstance, self._scene.dag_changed).emit(self._edge.end_pin.parent_node, "")
 
 
-class RemoveEdgeCommand(QtWidgets.QUndoCommand):
+class RemoveEdgeCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, scene: DAGScene, edge: EdgeItem, is_silent: bool = False,
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -311,9 +312,9 @@ class RemoveEdgeCommand(QtWidgets.QUndoCommand):
 			cast(QtCore.SignalInstance, self._scene.dag_changed).emit(self._edge.end_pin.parent_node, "")
 
 
-class AddFrameCommand(QtWidgets.QUndoCommand):
+class AddFrameCommand(QtGui.QUndoCommand):
 	def __init__(
-			self, scene: DAGScene, frame: FrameItem, parent: Optional[QtWidgets.QUndoCommand] = None
+			self, scene: DAGScene, frame: FrameItem, parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -330,9 +331,9 @@ class AddFrameCommand(QtWidgets.QUndoCommand):
 				node.parent_frame = self._frame
 
 
-class RemoveFrameCommand(QtWidgets.QUndoCommand):
+class RemoveFrameCommand(QtGui.QUndoCommand):
 	def __init__(
-			self, scene: DAGScene, frame: FrameItem, parent: Optional[QtWidgets.QUndoCommand] = None
+			self, scene: DAGScene, frame: FrameItem, parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -349,10 +350,10 @@ class RemoveFrameCommand(QtWidgets.QUndoCommand):
 		self._scene.remove_frame(self._frame)
 
 
-class SwitchSceneDownCommand(QtWidgets.QUndoCommand):
+class SwitchSceneDownCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, view: EditorWidget, scene: DAGScene, parent_node: NodeItem,
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -373,10 +374,10 @@ class SwitchSceneDownCommand(QtWidgets.QUndoCommand):
 		self._view.fit_content()
 
 
-class SwitchSceneUpCommand(QtWidgets.QUndoCommand):
+class SwitchSceneUpCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, view: EditorWidget, redo_scene: DAGScene, undo_scene: DAGScene,
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -397,10 +398,10 @@ class SwitchSceneUpCommand(QtWidgets.QUndoCommand):
 		self._view.fit_content()
 
 
-class PasteClipboardCommand(QtWidgets.QUndoCommand):
+class PasteClipboardCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, scene: DAGScene, nodes: list[NodeItem], edges: list[EdgeItem], frames: list[FrameItem],
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -438,10 +439,10 @@ class PasteClipboardCommand(QtWidgets.QUndoCommand):
 				cast(QtCore.SignalInstance, self._scene.dag_changed).emit(node, "")
 
 
-class EditModelDataCommand(QtWidgets.QUndoCommand):
+class EditModelDataCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, model: PropertyModel, model_index: QtCore.QModelIndex, old_data: object, new_data: object,
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 
@@ -478,7 +479,7 @@ class EditModelDataCommand(QtWidgets.QUndoCommand):
 		cast(QtCore.SignalInstance, self._model.dataChanged).emit(self._index, self._index)
 		# print("Current:", self._old_data, "New:", self._new_data)
 
-	def mergeWith(self, other: QtWidgets.QUndoCommand) -> bool:
+	def mergeWith(self, other: QtGui.QUndoCommand) -> bool:
 		model: PropertyModel = cast(EditModelDataCommand, other).model
 		key: str = cast(EditModelDataCommand, other).key
 
@@ -491,10 +492,10 @@ class EditModelDataCommand(QtWidgets.QUndoCommand):
 		return True
 
 
-class EmitDagChangedCommand(QtWidgets.QUndoCommand):
+class EmitDagChangedCommand(QtGui.QUndoCommand):
 	def __init__(
 			self, scene: DAGScene, node: NodeItem, on_redo: bool = False,
-			parent: Optional[QtWidgets.QUndoCommand] = None
+			parent: Optional[QtGui.QUndoCommand] = None
 	) -> None:
 		super().__init__(parent)
 

@@ -24,8 +24,8 @@
 
 from typing import Any
 
-import PySide2.QtCore as QtCore
-import PySide2.QtGui as QtGui
+import PySide6.QtCore as QtCore
+import PySide6.QtGui as QtGui
 
 from codelink.backend.user_roles import UserRoles
 from codelink.backend.seperator_item import SeperatorItem

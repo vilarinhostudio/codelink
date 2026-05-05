@@ -29,8 +29,8 @@ import awkward as ak
 import FreeCAD
 import Part
 
-import PySide2.QtGui as QtGui
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
+import PySide6.QtWidgets as QtWidgets
 
 from nested_data import NestedData
 from socket_widget import SocketWidget
@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 
 class ShapeNone(SocketWidget):
 	def __init__(
-			self, undo_stack: QtWidgets.QUndoStack, name: str = "Shp", content_value: Any = "<No Input>",
+			self, undo_stack: QtGui.QUndoStack, name: str = "Shp", content_value: Any = "<No Input>",
 			is_flatten: bool = False, is_simplify: bool = False, is_graft: bool = False, is_input: bool = True,
 			parent_node: Optional[NodeItem] = None, parent_widget: Optional[QtWidgets.QWidget] = None
 	) -> None:

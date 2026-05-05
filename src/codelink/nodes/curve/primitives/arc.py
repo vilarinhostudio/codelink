@@ -34,8 +34,9 @@ import FreeCAD
 import Part
 import Points  # noqa
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 from nested_data import NestedData
 from utils import record_structure, flatten_record
@@ -55,7 +56,7 @@ DEBUG: bool = True
 class Arc(NodeItem):
     REG_NAME: str = "Arc"
 
-    def __init__(self, pos: tuple, undo_stack: QtWidgets.QUndoStack, name: str = REG_NAME,
+    def __init__(self, pos: tuple, undo_stack: QtGui.QUndoStack, name: str = REG_NAME,
                  parent: Optional[QtWidgets.QGraphicsItem] = None) -> None:
         super().__init__(pos, undo_stack, name, parent)
 

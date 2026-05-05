@@ -29,7 +29,7 @@ import awkward as ak
 # noinspection PyPackageRequirements
 from pivy import coin
 
-import PySide2.QtGui as QtGui
+import PySide6.QtGui as QtGui
 
 
 def crop_text(text: str = "Test", width: float = 30, font: QtGui.QFont = QtGui.QFont()) -> str:

@@ -33,7 +33,7 @@ import FreeCAD
 import Part
 import Points  # noqa
 
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtWidgets as QtWidgets
 
 from utils import unflatten_record_like, flatten_record
 from nested_data import NestedData

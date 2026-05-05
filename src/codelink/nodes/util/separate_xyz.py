@@ -28,7 +28,7 @@ import time
 
 import awkward as ak
 
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtWidgets as QtWidgets
 
 from node_item import NodeItem
 from sockets.vector_none import VectorNone

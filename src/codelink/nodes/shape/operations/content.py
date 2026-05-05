@@ -29,7 +29,7 @@ import time
 import Part
 import awkward as ak
 
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtWidgets as QtWidgets
 
 from utils import unflatten_array_like, global_index
 from nested_data import NestedData

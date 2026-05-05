@@ -24,9 +24,9 @@
 
 from typing import Optional, Any, cast
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
-import PySide2.QtGui as QtGui
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 from codelink.backend.user_roles import UserRoles
 # from codelink.backend.proxy_models import NodeViewProxyModel

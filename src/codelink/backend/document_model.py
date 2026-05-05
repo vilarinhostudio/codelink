@@ -25,8 +25,8 @@
 from __future__ import annotations
 from typing import Any, Optional
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
 
 from codelink.backend.tree_model import TreeModel
 from codelink.backend.nodes.node_package_1.node_category.node_sub_category_1.test_node_item_1 import TestNodeItem1

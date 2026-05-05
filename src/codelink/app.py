@@ -20,8 +20,8 @@
 # *                                                                         *
 # ***************************************************************************
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
 
 from path_loader import *
 from app_style import MAIN_STYLE

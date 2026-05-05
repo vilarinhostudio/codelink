@@ -25,9 +25,9 @@ from typing import TYPE_CHECKING, Any, Optional, Union, cast
 
 import awkward as ak
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
-import PySide2.QtGui as QtGui
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 from utils import flatten_list, simplify_list, simplify_array, graft_list
 from nested_data import NestedData
@@ -81,7 +81,8 @@ class SocketWidget(QtWidgets.QWidget):
         # UI
         # Layout
         self._content_layout: QtWidgets.QHBoxLayout = QtWidgets.QHBoxLayout()
-        self._content_layout.setMargin(0)
+        # self._content_layout.setMargin(0)
+        self._content_layout.setContentsMargins(0, 0, 0, 0)
         self._content_layout.setSpacing(0)
         self.setFixedHeight(24)
         self.setLayout(self._content_layout)
@@ -125,19 +126,19 @@ class SocketWidget(QtWidgets.QWidget):
         self._input_widget: Optional[QtWidgets.QWidget] = None
 
         # QActions
-        self._flatten_action: QtWidgets.QAction = QtWidgets.QAction("Flatten", self)
+        self._flatten_action: QtGui.QAction = QtGui.QAction("Flatten", self)
         self._flatten_action.setCheckable(True)
         self._flatten_action.setChecked(False)
         # self._flatten_action.setIcon(self._flatten_pixmap)
         cast(QtCore.SignalInstance, self._flatten_action.triggered).connect(self.on_socket_action)
 
-        self._simplify_action: QtWidgets.QAction = QtWidgets.QAction("Simplify", self)
+        self._simplify_action: QtGui.QAction = QtGui.QAction("Simplify", self)
         self._simplify_action.setCheckable(True)
         self._simplify_action.setChecked(False)
         # self._simplify_action.setIcon(self._simplify_pixmap)
         cast(QtCore.SignalInstance, self._simplify_action.triggered).connect(self.on_socket_action)
 
-        self._graft_action: QtWidgets.QAction = QtWidgets.QAction("Graft", self)
+        self._graft_action: QtGui.QAction = QtGui.QAction("Graft", self)
         self._graft_action.setCheckable(True)
         self._graft_action.setChecked(False)
         # self._graft_action.setIcon(self._graft_pixmap)
@@ -192,7 +193,7 @@ class SocketWidget(QtWidgets.QWidget):
 
     # --------------- Socket data ---------------
 
-    def socket_actions(self) -> list[QtWidgets.QAction]:
+    def socket_actions(self) -> list[QtGui.QAction]:
         return [self._flatten_action, self._simplify_action, self._graft_action]
 
     def socket_options_state(self) -> list[bool]:
@@ -220,8 +221,7 @@ class SocketWidget(QtWidgets.QWidget):
     def perform_socket_operation(
             self, input_data: Union[list, NestedData, ak.Array]
     ) -> Union[list, NestedData, ak.Array]:
-
-        if type(input_data) == list:
+        if isinstance(input_data, list):
             if self.socket_options_state()[0]:  # Flatten
                 input_data: list = flatten_list(input_data)
             if self.socket_options_state()[1]:  # Simplify
@@ -229,7 +229,7 @@ class SocketWidget(QtWidgets.QWidget):
             if self.socket_options_state()[2]:  # Graft
                 input_data: list = graft_list(input_data)
 
-        elif type(input_data) == NestedData:
+        elif isinstance(input_data, NestedData):
             if self.socket_options_state()[0]:  # Flatten
                 input_data: NestedData = NestedData(input_data.data, ak.flatten(input_data.structure, axis=None))
             if self.socket_options_state()[1]:  # Simplify
@@ -239,7 +239,7 @@ class SocketWidget(QtWidgets.QWidget):
                     input_data.data, ak.unflatten(input_data.structure, axis=-1, counts=1)
                 )
 
-        elif type(input_data) == ak.Array:
+        elif isinstance(input_data, ak.Array):
             if len(ak.fields(input_data)) == 3:
                 if self.socket_options_state()[0]:  # Flatten
                     x: ak.Array = ak.flatten(input_data.x, axis=None)
@@ -270,10 +270,10 @@ class SocketWidget(QtWidgets.QWidget):
     # --------------- Callbacks ---------------
 
     def on_socket_action(self) -> None:
-        sender: QtWidgets.QAction = self.sender()
+        sender: QtGui.QAction = self.sender()
         row: int = list(self._prop_model.properties.keys()).index(sender.text())
 
-        available_socket_actions: list[QtWidgets.QAction] = [self._flatten_action, self._simplify_action,
+        available_socket_actions: list[QtGui.QAction] = [self._flatten_action, self._simplify_action,
                                                              self._graft_action]
 
         for socket_action in set(available_socket_actions) - {sender}:
@@ -350,7 +350,7 @@ class SocketWidget(QtWidgets.QWidget):
         self._graft_action.setChecked(bool(self._prop_model.properties["Graft"]))
 
         socket_icons: list[QtGui.QPixmap] = [self._flatten_pixmap, self._simplify_pixmap, self._graft_pixmap]
-        socket_actions: list[QtWidgets.QAction] = [self._flatten_action, self._simplify_action, self._graft_action]
+        socket_actions: list[QtGui.QAction] = [self._flatten_action, self._simplify_action, self._graft_action]
         for socket_action in socket_actions:
             if socket_action.isChecked():
                 self._socket_option_label.setPixmap(socket_icons[socket_actions.index(socket_action)])

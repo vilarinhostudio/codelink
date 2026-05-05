@@ -35,8 +35,8 @@ import FreeCAD
 import Part
 import Points  # noqa
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
 
 from utils import simplified_array_structure, simplify_array
 from nested_data import NestedData

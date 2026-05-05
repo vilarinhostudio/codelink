@@ -22,16 +22,16 @@
 
 from typing import Optional, Union, cast
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
-import PySide2.QtGui as QtGui
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 
 class NumberInputWidget(QtWidgets.QLineEdit):
-    def __init__(self, undo_stack: QtWidgets.QUndoStack, parent: Optional[QtWidgets.QWidget] = None):
+    def __init__(self, undo_stack: QtGui.QUndoStack, parent: Optional[QtWidgets.QWidget] = None):
         super().__init__(parent)
 
-        self._undo_stack: QtWidgets.QUndoStack = undo_stack
+        self._undo_stack: QtGui.QUndoStack = undo_stack
         self._last_valid_value: float = 0
 
     def input_data(self):
@@ -91,10 +91,10 @@ class NumberInputWidget(QtWidgets.QLineEdit):
 
 
 class BoolInputWidget(QtWidgets.QCheckBox):
-    def __init__(self, undo_stack: QtWidgets.QUndoStack, parent: Optional[QtWidgets.QWidget] = None):
+    def __init__(self, undo_stack: QtGui.QUndoStack, parent: Optional[QtWidgets.QWidget] = None):
         super().__init__(parent)
 
-        self._undo_stack: QtWidgets.QUndoStack = undo_stack
+        self._undo_stack: QtGui.QUndoStack = undo_stack
 
     def input_data(self):
         return self.checkStateSet()
@@ -112,10 +112,10 @@ class BoolInputWidget(QtWidgets.QCheckBox):
 
 
 class OptionBoxWidget(QtWidgets.QComboBox):
-    def __init__(self, undo_stack: QtWidgets.QUndoStack, parent: Optional[QtWidgets.QWidget] = None):
+    def __init__(self, undo_stack: QtGui.QUndoStack, parent: Optional[QtWidgets.QWidget] = None):
         super().__init__(parent)
 
-        self._undo_stack: QtWidgets.QUndoStack = undo_stack
+        self._undo_stack: QtGui.QUndoStack = undo_stack
         self._last_index: int = 0
 
     @property

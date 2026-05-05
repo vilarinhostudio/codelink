@@ -20,8 +20,9 @@
 # *                                                                         *
 # ***************************************************************************
 
-import PySide2.QtCore as QtCore
-import PySide2.QtWidgets as QtWidgets
+import PySide6.QtCore as QtCore
+import PySide6.QtWidgets as QtWidgets
+import PySide6.QtGui as QtGui
 
 import FreeCADGui
 
@@ -39,7 +40,7 @@ def main() -> None:
 
     fc_wnd = FreeCADGui.getMainWindow()
 
-    undo_stack: QtWidgets.QUndoStack = QtWidgets.QUndoStack()
+    undo_stack: QtGui.QUndoStack = QtGui.QUndoStack()
     undo_stack.clear()
 
     editor_scene: DAGScene = DAGScene(undo_stack)

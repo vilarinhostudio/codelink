@@ -26,7 +26,7 @@ from __future__ import annotations
 from typing import cast, Any, Optional
 import importlib
 
-import PySide2.QtCore as QtCore
+import PySide6.QtCore as QtCore
 
 from codelink.backend.item import Item
 
